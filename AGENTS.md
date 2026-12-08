@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- AI calls go through the streaming server route src/routes/api/ai.ts; prompt templates live in src/lib/prompts.ts keyed by tool id. Why: one place for structured prompts and the model.
+- Tool pages reuse src/components/app/tool-page.tsx (form + editable Markdown output). Why: consistent UX and editing across tools.
