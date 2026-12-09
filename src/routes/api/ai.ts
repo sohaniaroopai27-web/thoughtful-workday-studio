@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { streamResponse, GatewayError } from "@lovable.dev/ai-gateway";
 import { z } from "zod";
-import { SYSTEM_PROMPTS } from "@/lib/prompts";
+import { PERSONA_GUIDANCE, SYSTEM_PROMPTS } from "@/lib/prompts";
 
 const Body = z.object({
-  tool: z.enum(["email", "meeting", "planner", "research", "chat"]),
+  tool: z.enum(["email", "meeting", "planner", "research", "chat", "refine"]),
+  persona: z.enum(["Manager", "Analyst", "Consultant", "Operations"]).default("Manager"),
   messages: z
     .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(40000) }))
     .min(1)
@@ -17,12 +18,12 @@ export const Route = createFileRoute("/api/ai")({
       POST: async ({ request }) => {
         const parsed = Body.safeParse(await request.json().catch(() => null));
         if (!parsed.success) return new Response("Invalid request", { status: 400 });
-        const { tool, messages } = parsed.data;
+        const { tool, messages, persona } = parsed.data;
         let stream;
         try {
           stream = await streamResponse({
             model: "openai/gpt-6.1-sol",
-            instructions: SYSTEM_PROMPTS[tool],
+            instructions: `${SYSTEM_PROMPTS[tool]}\nPERSONA: ${PERSONA_GUIDANCE[persona] ?? ""}`,
             input: messages.map((m) => ({ role: m.role, content: m.content })),
           });
         } catch (e) {

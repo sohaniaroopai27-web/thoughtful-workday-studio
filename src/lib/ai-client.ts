@@ -1,16 +1,17 @@
 export type ChatMessage = { role: "user" | "assistant"; content: string };
-export type Tool = "email" | "meeting" | "planner" | "research" | "chat";
+export type Tool = "email" | "meeting" | "planner" | "research" | "chat" | "refine";
 
 export async function streamAI(
   tool: Tool,
   messages: ChatMessage[],
   onText: (full: string) => void,
   signal?: AbortSignal,
+  persona = "Manager",
 ): Promise<string> {
   const res = await fetch("/api/ai", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ tool, messages }),
+    body: JSON.stringify({ tool, messages, persona }),
     ...(signal ? { signal } : {}),
   });
   if (!res.ok || !res.body) {

@@ -1,8 +1,8 @@
 // Structured prompt templates. Imported only by the server route.
-export type ToolId = "email" | "meeting" | "planner" | "research" | "chat";
+export type ToolId = "email" | "meeting" | "planner" | "research" | "chat" | "refine";
 
 const RAI =
-  "Be accurate and honest. If information is missing or uncertain, say so instead of inventing facts. Do not include confidential data beyond what the user provided. Use clear Markdown formatting.";
+  "Be accurate and honest. If information is missing or uncertain, say so instead of inventing facts. Do not include confidential data beyond what the user provided. Use clear Markdown formatting with headings (##) and bullet points. Where relevant, use South African context (ZAR currency, SAST time zone).";
 
 export const SYSTEM_PROMPTS: Record<ToolId, string> = {
   email: `ROLE: You are an expert business communication writer.
@@ -40,7 +40,17 @@ OUTPUT FORMAT:
 ## Suggested Next Steps
 ## Confidence & Limitations (note your knowledge cutoff; recommend verifying with primary sources)
 CONSTRAINTS: Do not fabricate citations, statistics or URLs. ${RAI}`,
+  refine: `ROLE: You are a professional editor.
+TASK: Rewrite the provided text following the instruction. Keep the structure (Markdown headings, bullets, tables) and all facts.
+OUTPUT: Only the rewritten text, no commentary. ${RAI}`,
   chat: `ROLE: You are a friendly, concise workplace productivity assistant.
 TASK: Help the user with workplace questions, writing, planning and analysis.
 CONSTRAINTS: Ask a clarifying question when the request is ambiguous. ${RAI}`,
+};
+
+export const PERSONA_GUIDANCE: Record<string, string> = {
+  Manager: "The user is a Manager: emphasise decisions, delegation, team impact and clear next steps.",
+  Analyst: "The user is an Analyst: emphasise data, evidence, metrics, assumptions and structured reasoning.",
+  Consultant: "The user is a Consultant: emphasise client value, recommendations, frameworks and polished executive tone.",
+  Operations: "The user works in Operations: emphasise processes, timelines, resources, risks and practical execution.",
 };
