@@ -5,15 +5,15 @@ import { Bot, Loader2, MessagesSquare, Pencil, Send, Trash2, User } from "lucide
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Disclaimer } from "@/components/app/disclaimer";
 import { streamAI, type ChatMessage } from "@/lib/ai-client";
+import { useAppState } from "@/lib/app-state";
 
 export const Route = createFileRoute("/chat")({
   head: () => ({
     meta: [
-      { title: "AI Chat — AI Workplace Productivity Assistant" },
+      { title: "AI Chat — AspenAI" },
       { name: "description", content: "Chat with your AI workplace assistant." },
-      { property: "og:title", content: "AI Chat — AI Workplace Productivity Assistant" },
+      { property: "og:title", content: "AI Chat — AspenAI" },
       { property: "og:description", content: "Chat with your AI workplace assistant." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -22,13 +22,14 @@ export const Route = createFileRoute("/chat")({
   component: ChatPage,
 });
 
-const SUGGESTIONS = ["Help me write a polite reminder for an overdue invoice", "How do I run an effective 15-minute stand-up?", "Give me a framework for prioritizing feature requests"];
+const SUGGESTIONS = ["Draft a reminder to Kagiso about the overdue R12,400 invoice", "How do I run an effective 15-minute stand-up?", "Give me a framework for prioritizing feature requests"];
 
 function ChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [editIdx, setEditIdx] = useState<number | null>(null);
+  const { persona, recordGeneration } = useAppState();
   const endRef = useRef<HTMLDivElement>(null);
   useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages]);
 
@@ -39,7 +40,8 @@ function ChatPage() {
     setInput("");
     setLoading(true);
     try {
-      await streamAI("chat", history, (full) => setMessages([...history, { role: "assistant", content: full }]));
+      const full = await streamAI("chat", history, (f) => setMessages([...history, { role: "assistant", content: f }]), undefined, persona);
+      if (full.trim()) recordGeneration("chat", `Chat: ${text.trim().slice(0, 50)}`, full);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Something went wrong");
       setMessages(history);
@@ -96,7 +98,6 @@ function ChatPage() {
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(input); } }} className="resize-none bg-card" />
         <Button type="submit" size="icon" className="h-auto w-12" disabled={loading || !input.trim()} aria-label="Send">{loading ? <Loader2 className="animate-spin" /> : <Send />}</Button>
       </form>
-      <div className="mt-3"><Disclaimer compact /></div>
     </div>
   );
 }
