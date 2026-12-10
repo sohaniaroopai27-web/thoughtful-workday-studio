@@ -26,8 +26,9 @@ function EmailPage() {
   const [recipient, setRecipient] = useState("");
   const [purpose, setPurpose] = useState("");
   const [points, setPoints] = useState("");
-  const [tone, setTone] = useState("Professional");
+  const [tone, setTone] = useState("Formal");
   const [length, setLength] = useState("Medium");
+  const [audience, setAudience] = useState("Client");
   return (
     <ToolPage
       tool="email"
@@ -35,18 +36,19 @@ function EmailPage() {
       description="Describe what you need and get a polished, ready-to-edit email."
       icon={<Mail />}
       canSubmit={purpose.trim().length > 0}
-      onLoadSample={() => { setRecipient("Thandiwe Nkosi, Finance Manager (thandiwe.nkosi@example.co.za)"); setPurpose("Request approval for the Q3 Cape Town client workshop budget"); setPoints("Total budget R48,500 including venue and catering\nWorkshop on 14 August, 09:00–15:00 SAST in Cape Town\n12 client attendees from Johannesburg and Durban\nNeed approval by Friday to secure the venue deposit of R10,000"); setTone("Professional"); setLength("Medium"); }}
+      onLoadSample={() => { setRecipient("Thandiwe Nkosi, Finance Manager (thandiwe.nkosi@example.co.za)"); setPurpose("Request approval for the Q3 Cape Town client workshop budget"); setPoints("Total budget R48,500 including venue and catering\nWorkshop on 14 August, 09:00–15:00 SAST in Cape Town\n12 client attendees from Johannesburg and Durban\nNeed approval by Friday to secure the venue deposit of R10,000"); setTone("Formal"); setAudience("Manager"); setLength("Medium"); }}
       historyTitle={() => `Email: ${purpose || "Draft"}`}
-      extraActions={(out) => <Button size="sm" variant="secondary" onClick={() => openInEmail(out, recipient)}><Send /> Open in Email</Button>}
-      buildPrompt={() => `RECIPIENT: ${recipient || "Not specified"}\nPURPOSE: ${purpose}\nKEY POINTS:\n${points || "None"}\nTONE: ${tone}\nLENGTH: ${length}`}
+      extraActions={(out) => <Button size="sm" variant="secondary" onClick={() => openInEmail(out, recipient)}><Send /> Open in Email App</Button>}
+      buildPrompt={() => `RECIPIENT: ${recipient || "Not specified"}\nPURPOSE: ${purpose}\nKEY POINTS:\n${points || "None"}\nAUDIENCE: ${audience}\nTONE: ${tone}\nLENGTH: ${length}`}
       form={
         <>
           <Field id="recipient" label="Recipient"><Input id="recipient" placeholder="e.g. Sarah, Head of Marketing" value={recipient} onChange={(e) => setRecipient(e.target.value)} /></Field>
           <Field id="purpose" label="Purpose"><Input id="purpose" placeholder="e.g. Follow up on Q3 budget proposal" value={purpose} onChange={(e) => setPurpose(e.target.value)} /></Field>
           <Field id="points" label="Key points" hint="One per line"><Textarea id="points" rows={5} value={points} onChange={(e) => setPoints(e.target.value)} /></Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field id="tone" label="Tone"><select id="tone" className={selectCls} value={tone} onChange={(e) => setTone(e.target.value)}>{["Professional", "Friendly", "Formal", "Persuasive", "Apologetic", "Concise"].map((t) => <option key={t}>{t}</option>)}</select></Field>
-            <Field id="length" label="Length"><select id="length" className={selectCls} value={length} onChange={(e) => setLength(e.target.value)}>{["Short", "Medium", "Long"].map((t) => <option key={t}>{t}</option>)}</select></Field>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Field id="tone" label="Tone"><select id="tone" className={selectCls} value={tone} onChange={(e) => setTone(e.target.value)}>{["Formal", "Friendly", "Persuasive", "Warm Local Business"].map((t) => <option key={t}>{t}</option>)}</select></Field>
+            <Field id="length" label="Length"><select id="length" className={selectCls} value={length} onChange={(e) => setLength(e.target.value)}>{["Short", "Medium", "Detailed"].map((t) => <option key={t}>{t}</option>)}</select></Field>
+            <Field id="audience" label="Audience"><select id="audience" className={selectCls} value={audience} onChange={(e) => setAudience(e.target.value)}>{["Client", "Manager", "Team"].map((t) => <option key={t}>{t}</option>)}</select></Field>
           </div>
         </>
       }

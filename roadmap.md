@@ -1,5 +1,4 @@
 # Roadmap
-- [ ] AspenAI rebrand: fuchsia/teal theme, SVG logo, credit badge
-- [ ] Persona selector, Time Saved counter, Recent History
-- [ ] Sample data, editable outputs, refine buttons, Open in Email, send to planner
-- [ ] Disclaimer bar + AI Ethics modal
+- [x] AspenAI rebrand, persona, time saved, history, disclaimer
+- [x] Email tone/audience/length, meeting action format, planner framework + daily/weekly, research sections
+- [x] Convert to Bullets everywhere; chatbot sample data + actions; ethics modal bias & human review

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { Bot, Loader2, MessagesSquare, Pencil, Send, Trash2, User } from "lucide-react";
+import { Bot, Briefcase, Copy, Download, FlaskConical, List, Loader2, MessagesSquare, Minimize2, Pencil, Send, Trash2, User } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -22,6 +22,8 @@ export const Route = createFileRoute("/chat")({
   component: ChatPage,
 });
 
+const SAMPLE = "I manage a 6-person sales team in Durban. Our Q4 target is R2.4m and we are at R1.5m with 5 weeks left. Give me a weekly action plan (SAST) to close the gap without burning out the team.";
+
 const SUGGESTIONS = ["Draft a reminder to Kagiso about the overdue R12,400 invoice", "How do I run an effective 15-minute stand-up?", "Give me a framework for prioritizing feature requests"];
 
 function ChatPage() {
@@ -32,6 +34,27 @@ function ChatPage() {
   const { persona, recordGeneration } = useAppState();
   const endRef = useRef<HTMLDivElement>(null);
   useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages]);
+
+  async function refine(i: number, instruction: string) {
+    if (loading) return;
+    const before = messages.slice(0, i);
+    const prompt = `INSTRUCTION: ${instruction}\nTEXT:\n"""\n${messages[i]!.content}\n"""`;
+    setLoading(true);
+    try {
+      const full = await streamAI("refine", [{ role: "user", content: prompt }], (f) => setMessages([...before, { role: "assistant", content: f }, ...messages.slice(i + 1)]), undefined, persona);
+      if (full.trim()) recordGeneration("chat", `Chat (${instruction.split(" ").slice(0, 3).join(" ")})`, full);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  }
+  function download(text: string) {
+    const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = "aspenai-chat.txt"; a.click();
+    URL.revokeObjectURL(url);
+  }
 
   async function send(text: string) {
     if (!text.trim() || loading) return;
@@ -57,7 +80,10 @@ function ChatPage() {
           <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow"><MessagesSquare className="h-5 w-5" /></div>
           <div className="min-w-0"><h1 className="truncate text-xl font-bold">AI Chat</h1><p className="truncate text-xs text-muted-foreground">Ask anything about your work</p></div>
         </div>
-        {messages.length > 0 && <Button variant="ghost" size="sm" onClick={() => setMessages([])} disabled={loading}><Trash2 /> Clear</Button>}
+        <div className="flex shrink-0 gap-1">
+          <Button variant="outline" size="sm" className="border-teal/40 text-teal hover:bg-teal/10 hover:text-teal" onClick={() => setInput(SAMPLE)}><FlaskConical /> <span className="hidden sm:inline">Load Sample Data</span></Button>
+          {messages.length > 0 && <Button variant="ghost" size="sm" onClick={() => setMessages([])} disabled={loading}><Trash2 /> Clear</Button>}
+        </div>
       </div>
       <div className="flex-1 space-y-4 overflow-y-auto rounded-2xl border bg-card p-4 shadow-card">
         {messages.length === 0 && (
@@ -86,7 +112,18 @@ function ChatPage() {
                 <p className="whitespace-pre-wrap">{m.content}</p>
               )}
               {m.role === "assistant" && m.content && !loading && editIdx !== i && (
-                <button type="button" onClick={() => setEditIdx(i)} className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"><Pencil className="h-3 w-3" /> Edit</button>
+                <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 border-t pt-1.5 text-xs text-muted-foreground">
+                  {([
+                    [Pencil, "Edit", () => setEditIdx(i)],
+                    [Copy, "Copy", () => { void navigator.clipboard.writeText(m.content); toast.success("Copied to clipboard ✓"); }],
+                    [Download, "Download .txt", () => download(m.content)],
+                    [Minimize2, "Make Shorter", () => void refine(i, "Make it shorter and more concise")],
+                    [Briefcase, "More Formal", () => void refine(i, "Make it more formal and professional")],
+                    [List, "Convert to Bullets", () => void refine(i, "Convert it into concise, scannable bullet points under clear headings")],
+                  ] as const).map(([Icon, label, fn]) => (
+                    <button key={label} type="button" onClick={fn} className="inline-flex items-center gap-1 hover:text-foreground"><Icon className="h-3 w-3" /> {label}</button>
+                  ))}
+                </div>
               )}
             </div>
           </div>

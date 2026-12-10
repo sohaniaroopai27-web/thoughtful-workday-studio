@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Copy, Download, FlaskConical, Loader2, Minimize2, Briefcase, RotateCcw, Sparkles, Square } from "lucide-react";
+import { Copy, Download, FlaskConical, Loader2, Minimize2, Briefcase, List, RotateCcw, Sparkles, Square } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -92,7 +92,7 @@ export function ToolPage({ tool, title, description, icon, form, buildPrompt, hi
               {loading && <Button size="sm" variant="ghost" onClick={() => abortRef.current?.abort()}><Square /> Stop</Button>}
               {ready && (
                 <>
-                  <Button size="sm" variant="ghost" onClick={() => { void navigator.clipboard.writeText(output); toast.success("Copied to clipboard"); }}><Copy /> Copy</Button>
+                  <Button size="sm" variant="ghost" onClick={() => { void navigator.clipboard.writeText(output); toast.success("Copied to clipboard ✓"); }}><Copy /> Copy</Button>
                   <Button size="sm" variant="ghost" onClick={download}><Download /> Download .txt</Button>
                   <Button size="sm" variant="ghost" onClick={run}><RotateCcw /> Regenerate</Button>
                 </>
@@ -117,6 +117,7 @@ export function ToolPage({ tool, title, description, icon, form, buildPrompt, hi
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="secondary" onClick={() => refine("Make it shorter and more concise")}><Minimize2 /> Make Shorter</Button>
                 <Button size="sm" variant="secondary" onClick={() => refine("Make it more formal and professional")}><Briefcase /> More Formal</Button>
+                <Button size="sm" variant="secondary" onClick={() => refine("Convert it into concise, scannable bullet points under clear headings")}><List /> Convert to Bullets</Button>
                 {extraActions?.(output)}
               </div>
             )}

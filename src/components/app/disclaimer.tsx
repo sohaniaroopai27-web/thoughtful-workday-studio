@@ -24,8 +24,14 @@ export function EthicsModal({ trigger }: { trigger: React.ReactNode }) {
               <li>Your text is sent to an AI model to generate the response.</li>
               <li>Recent history is stored only in this browser and can be cleared anytime.</li>
             </ul></section>
-          <section><h3 className="font-semibold">Human oversight</h3>
-            <p className="mt-1 text-muted-foreground">You remain accountable for decisions. Review outputs for bias, tone and fairness before acting on them.</p></section>
+          <section><h3 className="font-semibold">Bias mitigation</h3>
+            <ul className="mt-1 list-disc space-y-1 pl-5 text-muted-foreground">
+              <li>AI models can reflect biases in their training data around gender, race, language or region.</li>
+              <li>Check outputs for fair, inclusive wording before sending them to colleagues or clients.</li>
+              <li>Don't use AI output alone for hiring, performance or other decisions about people.</li>
+            </ul></section>
+          <section><h3 className="font-semibold">Human-in-the-loop verification</h3>
+            <p className="mt-1 text-muted-foreground">Every output is editable for a reason: read it, correct it and approve it yourself. You remain accountable for what you send and decide.</p></section>
         </div>
       </DialogContent>
     </Dialog>
