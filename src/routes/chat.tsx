@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { Bot, Briefcase, Copy, Download, FlaskConical, List, Loader2, MessagesSquare, Minimize2, Pencil, Send, Trash2, User } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,7 @@ function ChatPage() {
   const [editIdx, setEditIdx] = useState<number | null>(null);
   const { persona, recordGeneration } = useAppState();
   const endRef = useRef<HTMLDivElement>(null);
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages]);
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
 
   async function refine(i: number, instruction: string) {
     if (loading) return;
@@ -107,7 +108,7 @@ function ChatPage() {
                 <Textarea aria-label="Edit reply" autoFocus value={m.content} rows={8} className="min-w-[260px] bg-background text-foreground" onBlur={() => setEditIdx(null)}
                   onChange={(e) => setMessages(messages.map((x, j) => (j === i ? { ...x, content: e.target.value } : x)))} />
               ) : m.role === "assistant" ? (
-                m.content ? <div className="prose prose-sm max-w-none"><ReactMarkdown>{m.content}</ReactMarkdown></div> : <Loader2 className="h-4 w-4 animate-spin" />
+                m.content ? <div className="prose prose-sm max-w-none"><ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown></div> : <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <p className="whitespace-pre-wrap">{m.content}</p>
               )}
